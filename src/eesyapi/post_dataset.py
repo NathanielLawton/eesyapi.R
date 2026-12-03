@@ -73,6 +73,8 @@ def post_dataset(
     
     if verbose:
         print(json_body)
+
+        
     
 
     url = api_url(
@@ -112,8 +114,10 @@ def post_dataset(
     response_json = response.json()
 
     if verbose:
-        total_pages = response_json("paging", {}).get("totalPages", 1)
+        total_pages = response_json.get("paging", {}).get("totalPages", 1)
         print(f"Total number of pages: {total_pages}")
+
+        
     
     warning_max_pages(response_json)
 
@@ -126,16 +130,15 @@ def post_dataset(
 
         if total_pages > 1:
             total_rows = total_pages * page_size
-            if total_pages > 1:
-                total_rows = total_pages * page_size
-                if total_rows > 100000:
-                    print(
+
+            if total_rows > 100000: 
+                print(
                         f"Downloading up to {total_rows} rows. This may take a while."
                         "We recommend downloading the full data set using preview_dataset() "
                         "for large volume of data."
                     )
 
-                for p in range(2, total_pages +1):
+            for p in range(2, total_pages +1):
                     page_body = parse_tojson_params(
                         indicators=indicators, 
                         time_periods=time_periods, 
@@ -162,7 +165,7 @@ def post_dataset(
                     
                     page_json = page_response.json()
                     warning_max_pages(page_json)
-                    df_results.extend(page_json.get("result", []))
+                    df_results.extend(page_json.get("results", []))
     
     if parse and df_results:
         return parse_api_dataset(
